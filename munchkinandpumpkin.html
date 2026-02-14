@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Munchkin ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:linear-gradient(270deg,#1e3c72,#2a5298,#ff9a9e,#fad0c4);
+background-size:600% 600%;
+animation:flow 25s ease infinite;
+color:white;
+overflow:hidden;
+}
+
+@keyframes flow{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+.wrapper{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.card{
+background:rgba(0,0,0,0.6);
+backdrop-filter:blur(15px);
+padding:25px;
+border-radius:25px;
+width:100%;
+max-width:420px;
+text-align:center;
+box-shadow:0 20px 60px rgba(0,0,0,0.5);
+transition:opacity .6s ease, transform .6s ease;
+position:relative;
+}
+
+.fadeOut{
+opacity:0;
+transform:translateY(-20px);
+}
+
+.gif{
+width:100%;
+height:200px;
+margin-top:15px;
+border-radius:18px;
+object-fit:cover;
+}
+
+button{
+padding:12px;
+border-radius:30px;
+border:none;
+background:linear-gradient(135deg,#ff758c,#ff7eb3);
+color:white;
+font-weight:500;
+cursor:pointer;
+margin-top:12px;
+transition:0.3s;
+}
+button:active{transform:scale(0.95);}
+
+.btnRow{
+position:relative;
+height:170px;
+margin-top:20px;
+}
+
+.overlay{
+position:fixed;
+inset:0;
+background:radial-gradient(circle,#fff6b7,#f6416c);
+opacity:0;
+transition:opacity 1.8s ease;
+z-index:5;
+pointer-events:none;
+}
+.overlay.show{opacity:1;}
+
+.final{
+position:fixed;
+inset:0;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+font-family:'Playfair Display',serif;
+opacity:0;
+transform:scale(0.9);
+transition:all 2.5s ease;
+z-index:6;
+pointer-events:none;
+}
+.final.show{opacity:1;transform:scale(1.1);}
+
+.heart{
+position:fixed;
+font-size:18px;
+animation:floatUp 6s linear forwards;
+pointer-events:none;
+z-index:8;
+}
+@keyframes floatUp{
+from{transform:translateY(100vh);opacity:0;}
+30%{opacity:1;}
+to{transform:translateY(-10vh);opacity:0;}
+}
+
+.beat{
+font-size:60px;
+animation:beat 1.6s infinite;
+}
+@keyframes beat{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.15);}
+}
+
+/* Cinematic Glow Ending */
+.endingGlow{
+position:fixed;
+inset:0;
+background:radial-gradient(circle at center,#ff758c,#ff7eb3,#ff9a9e);
+animation:romanticGlow 6s ease infinite alternate;
+z-index:4;
+opacity:0;
+transition:opacity 2s ease;
+pointer-events:none;
+}
+.endingGlow.show{opacity:1;}
+
+@keyframes romanticGlow{
+0%{filter:brightness(1);}
+100%{filter:brightness(1.2);}
+}
+
+.bigHeart{
+font-size:90px;
+animation:bigBeat 2s infinite;
+text-shadow:0 0 30px rgba(255,255,255,0.8);
+}
+@keyframes bigBeat{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.15);}
+}
+
+.sparkle{
+position:fixed;
+width:6px;
+height:6px;
+background:white;
+border-radius:50%;
+opacity:0.8;
+animation:sparkleFall 5s linear forwards;
+z-index:7;
+}
+@keyframes sparkleFall{
+from{transform:translateY(-10vh);}
+to{transform:translateY(110vh);}
+}
+
+@keyframes fadeIn{
+to{opacity:1;}
+}
+
+.cinemaIntro{
+position:fixed;
+inset:0;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+text-align:center;
+background:black;
+z-index:20;
+animation:fadeCinema 5s forwards;
+}
+@keyframes fadeCinema{
+0%{opacity:1;}
+85%{opacity:1;}
+100%{opacity:0;visibility:hidden;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="cinemaIntro">
+<h1 style="font-family:'Playfair Display';font-size:2.5rem;">Today…</h1>
+<p>Something unforgettable begins.</p>
+</div>
+
+<div class="wrapper">
+<div id="card" class="card"></div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="endingGlow" id="endingGlow"></div>
+
+<div class="final" id="final"></div>
+
+<script>
+
+const card=document.getElementById("card");
+const overlay=document.getElementById("overlay");
+const final=document.getElementById("final");
+const glow=document.getElementById("endingGlow");
+
+let teaseIndex=0;
+let heavyIndex=0;
+let startX=0;
+let currentState="intro";
+
+/* Smooth change */
+function smoothChange(html){
+card.classList.add("fadeOut");
+setTimeout(()=>{
+card.innerHTML=html;
+card.classList.remove("fadeOut");
+},500);
+}
+
+/* Swipe */
+document.addEventListener("touchstart",e=>{
+startX=e.touches[0].clientX;
+});
+document.addEventListener("touchend",e=>{
+let endX=e.changedTouches[0].clientX;
+if(endX < startX-60){
+if(currentState==="teasing") nextTease();
+if(currentState==="heavy") nextHeavy();
+}
+});
+
+/* GIF helper */
+function gif(url){
+return `<img class="gif" src="${url}" onerror="this.style.display='none'">`;
+}
+
+/* INTRO */
+function renderIntro(){
+currentState="intro";
+smoothChange(`
+<h1>Hey Munchkin ❤️</h1>
+<button onclick="startTeasing()">Start 💞</button>
+`);
+}
+
+/* TEASING */
+const teasingLines=[
+"You know you're dangerously cute?",
+"You smile and my world resets.",
+"You pretend to act calm but blush secretly.",
+"I love teasing you.",
+"Your laugh is my favorite sound.",
+"You are ridiculously adorable."
+];
+
+const teasingGifs=[
+"https://media.giphy.com/media/l0HlvtIPzPdt2usKs/giphy.gif",
+"https://media.giphy.com/media/3o6ZtpxSZbQRRnwCKQ/giphy.gif",
+"https://media.giphy.com/media/ICOgUNjpvO0PC/giphy.gif",
+"https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif",
+"https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif",
+"https://media.giphy.com/media/5GoVLqeAOo6PK/giphy.gif"
+];
+
+function startTeasing(){
+currentState="teasing";
+teaseIndex=0;
+nextTease();
+}
+
+function nextTease(){
+if(teaseIndex<teasingLines.length){
+smoothChange(`
+<h2>Munchkin…</h2>
+<p>${teasingLines[teaseIndex]}</p>
+${gif(teasingGifs[teaseIndex])}
+<button onclick="nextTease()">Next 😌</button>
+<p style="opacity:.6;">Swipe left…</p>
+`);
+teaseIndex++;
+}else renderValentine();
+}
+
+/* VALENTINE */
+function renderValentine(){
+currentState="valentine";
+smoothChange(`
+<h2>Will You Be My Valentine? 💘</h2>
+<div class="btnRow" id="btnRow">
+<button id="yesBtn">YES ❤️</button>
+<button id="noBtn">NO 😏</button>
+</div>
+`);
+
+setTimeout(()=>{
+const yesBtn=document.getElementById("yesBtn");
+const noBtn=document.getElementById("noBtn");
+const row=document.getElementById("btnRow");
+
+yesBtn.onclick=()=>startHeavy();
+
+function move(){
+const maxX=row.offsetWidth-noBtn.offsetWidth;
+const maxY=row.offsetHeight-noBtn.offsetHeight;
+noBtn.style.position="absolute";
+noBtn.style.left=Math.random()*maxX+"px";
+noBtn.style.top=Math.random()*maxY+"px";
+}
+
+noBtn.addEventListener("mouseenter",move);
+noBtn.addEventListener("touchstart",move);
+
+},600);
+}
+
+/* HEAVY */
+const heavyLines=[
+"You thought I’d let you go that easily?",
+"Look at you… smiling already.",
+"Your cheeks are probably red right now.",
+"And I absolutely LOVE that."
+];
+
+const heavyGifs=[
+"https://media.giphy.com/media/v6aOjy0Qo1fIA/giphy.gif",
+"https://media.giphy.com/media/3oz8xIsloV7zOmt81G/giphy.gif",
+"https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif",
+"https://media.giphy.com/media/l0HlvtIPzPdt2usKs/giphy.gif"
+];
+
+function startHeavy(){
+currentState="heavy";
+heavyIndex=0;
+nextHeavy();
+}
+
+function nextHeavy(){
+if(heavyIndex<heavyLines.length){
+smoothChange(`
+<h2>Wait… 😏</h2>
+<p>${heavyLines[heavyIndex]}</p>
+${gif(heavyGifs[heavyIndex])}
+<button onclick="nextHeavy()">Next 😈</button>
+<p style="opacity:.6;">Swipe left…</p>
+`);
+heavyIndex++;
+}else renderOpenHeart();
+}
+
+/* OPEN HEART */
+function renderOpenHeart(){
+currentState="openHeart";
+smoothChange(`
+<h2>Before I Say Anything… 💌</h2>
+<div class="beat">❤️</div>
+<button onclick="showConfession()">Open My Heart 💌</button>
+`);
+}
+
+/* CONFESSION */
+function showConfession(){
+currentState="confession";
+smoothChange(`
+<h2>My Dearest Munchkin…</h2>
+<p id="text"></p>
+`);
+setTimeout(typeWriter,600);
+}
+
+const confession=`From the moment you entered my life,
+everything changed.
+
+You became my comfort.
+My laughter.
+My peace.
+
+I don’t just love you.
+I choose you.
+
+Every day.
+Every version of you.
+
+You are my forever.`;
+
+function typeWriter(){
+let i=0;
+const target=document.getElementById("text");
+function type(){
+if(i<confession.length){
+target.innerHTML+=confession.charAt(i);
+i++;
+setTimeout(type,70);
+}else setTimeout(showFinal,2000);
+}
+type();
+}
+
+/* FINAL CINEMATIC */
+function showFinal(){
+overlay.classList.add("show");
+glow.classList.add("show");
+
+for(let i=0;i<60;i++){
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤️";
+h.style.left=Math.random()*100+"vw";
+h.style.fontSize=(16+Math.random()*30)+"px";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),6000);
+}
+
+for(let i=0;i<40;i++){
+let s=document.createElement("div");
+s.className="sparkle";
+s.style.left=Math.random()*100+"vw";
+s.style.animationDuration=(3+Math.random()*3)+"s";
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),6000);
+}
+
+setTimeout(()=>{
+final.innerHTML=`
+<div class="bigHeart">❤️</div>
+<h1 style="font-size:3rem;margin-top:20px;opacity:0;animation:fadeIn 2s forwards;">I LOVE YOU AHANA</h1>
+<h2 style="margin-top:15px;opacity:0;animation:fadeIn 3s forwards 1s;">Happy Valentine’s Day 💘</h2>
+<p style="margin-top:15px;opacity:0;animation:fadeIn 3s forwards 2s;">Forever yours — Pumpkin 💓</p>
+`;
+final.classList.add("show");
+},1500);
+}
+
+setTimeout(renderIntro,5000);
+/* ===== BACKGROUND ROMANTIC EFFECTS ===== */
+
+function createStars(){
+for(let i=0;i<40;i++){
+let s=document.createElement("div");
+s.className="bgStar";
+s.style.left=Math.random()*100+"vw";
+s.style.top=Math.random()*100+"vh";
+s.style.animationDuration=(2+Math.random()*3)+"s";
+document.body.appendChild(s);
+}
+}
+
+function createHearts(){
+for(let i=0;i<15;i++){
+let h=document.createElement("div");
+h.className="bgHeart";
+h.innerHTML="❤️";
+h.style.left=Math.random()*100+"vw";
+h.style.animationDuration=(20+Math.random()*10)+"s";
+document.body.appendChild(h);
+}
+}
+
+function createPetals(){
+for(let i=0;i<20;i++){
+let p=document.createElement("div");
+p.className="bgPetal";
+p.innerHTML="🌹";
+p.style.left=Math.random()*100+"vw";
+p.style.animationDuration=(15+Math.random()*8)+"s";
+document.body.appendChild(p);
+}
+}
+
+function createCouple(){
+let c=document.createElement("div");
+c.className="coupleOverlay";
+c.innerHTML="💑";
+document.body.appendChild(c);
+}
+
+/* Initialize */
+createStars();
+createHearts();
+createPetals();
+createCouple();
+
+</script>
+
+</body>
+</html>
